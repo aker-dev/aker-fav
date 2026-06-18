@@ -1,0 +1,263 @@
+{
+  "name": "aker-fav",
+  "displayName": "Favorites",
+  "description": "Bookmark files and folders and reach them from a dedicated Favorites view.",
+  "version": "1.0.0",
+  "publisher": "aker",
+  "license": "MIT",
+  "author": "AKER",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aker-dev/aker-fav.git"
+  },
+  "bugs": {
+    "url": "https://github.com/aker-dev/aker-fav/issues"
+  },
+  "homepage": "https://github.com/aker-dev/aker-fav#readme",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "favorites",
+    "bookmarks",
+    "files",
+    "folders",
+    "explorer"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "favoritesContainer",
+          "title": "Favorites",
+          "icon": "media/favorites.svg"
+        }
+      ]
+    },
+    "views": {
+      "favoritesContainer": [
+        {
+          "id": "favoritesView",
+          "name": "Favorites",
+          "contextualTitle": "Favorites",
+          "icon": "media/favorites.svg"
+        }
+      ],
+      "explorer": [
+        {
+          "id": "favoritesExplorerView",
+          "name": "Favorites",
+          "contextualTitle": "Favorites",
+          "icon": "media/favorites.svg"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "favoritesView",
+        "contents": "No favorites yet.\n\nRight-click a file or folder in the Explorer and choose \"Add to Favorites\", or use the ★ button in the editor title bar."
+      },
+      {
+        "view": "favoritesExplorerView",
+        "contents": "No favorites yet.\n\nRight-click a file or folder in the Explorer and choose \"Add to Favorites\", or use the ★ button in the editor title bar."
+      }
+    ],
+    "commands": [
+      {
+        "command": "favorites.add",
+        "title": "Add to Favorites",
+        "category": "Favorites",
+        "icon": "$(star-empty)"
+      },
+      {
+        "command": "favorites.remove",
+        "title": "Remove from Favorites",
+        "category": "Favorites",
+        "icon": "$(star-full)"
+      },
+      {
+        "command": "favorites.rename",
+        "title": "Rename Favorite",
+        "category": "Favorites",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "favorites.open",
+        "title": "Open",
+        "category": "Favorites"
+      },
+      {
+        "command": "favorites.revealInExplorer",
+        "title": "Reveal in Explorer",
+        "category": "Favorites"
+      },
+      {
+        "command": "favorites.copyPath",
+        "title": "Copy Path",
+        "category": "Favorites"
+      },
+      {
+        "command": "favorites.clearAll",
+        "title": "Clear All Favorites",
+        "category": "Favorites",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "favorites.openStorageFile",
+        "title": "Open Favorites File",
+        "category": "Favorites",
+        "icon": "$(go-to-file)"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "favorites.add",
+          "when": "!(resourcePath in favorites.paths)",
+          "group": "9_favorites@1"
+        },
+        {
+          "command": "favorites.remove",
+          "when": "resourcePath in favorites.paths",
+          "group": "9_favorites@1"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "favorites.add",
+          "when": "!(resourcePath in favorites.paths)",
+          "group": "navigation@99"
+        },
+        {
+          "command": "favorites.remove",
+          "when": "resourcePath in favorites.paths",
+          "group": "navigation@99"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "favorites.openStorageFile",
+          "when": "(view == favoritesView || view == favoritesExplorerView) && config.favorites.storage == 'sharedFile'",
+          "group": "navigation@1"
+        },
+        {
+          "command": "favorites.clearAll",
+          "when": "(view == favoritesView || view == favoritesExplorerView)",
+          "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "favorites.rename",
+          "when": "(view == favoritesView || view == favoritesExplorerView) && viewItem =~ /^favorite/",
+          "group": "inline@1"
+        },
+        {
+          "command": "favorites.remove",
+          "when": "(view == favoritesView || view == favoritesExplorerView) && viewItem =~ /^favorite/",
+          "group": "inline@2"
+        },
+        {
+          "command": "favorites.open",
+          "when": "(view == favoritesView || view == favoritesExplorerView) && viewItem =~ /^favorite/",
+          "group": "1_open@1"
+        },
+        {
+          "command": "favorites.revealInExplorer",
+          "when": "(view == favoritesView || view == favoritesExplorerView) && viewItem =~ /^favorite/",
+          "group": "1_open@2"
+        },
+        {
+          "command": "favorites.copyPath",
+          "when": "(view == favoritesView || view == favoritesExplorerView) && viewItem =~ /^favorite/",
+          "group": "1_open@3"
+        },
+        {
+          "command": "favorites.rename",
+          "when": "(view == favoritesView || view == favoritesExplorerView) && viewItem =~ /^favorite/",
+          "group": "2_modify@1"
+        },
+        {
+          "command": "favorites.remove",
+          "when": "(view == favoritesView || view == favoritesExplorerView) && viewItem =~ /^favorite/",
+          "group": "2_modify@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "favorites.add",
+          "when": "false"
+        },
+        {
+          "command": "favorites.remove",
+          "when": "false"
+        },
+        {
+          "command": "favorites.rename",
+          "when": "false"
+        },
+        {
+          "command": "favorites.open",
+          "when": "false"
+        },
+        {
+          "command": "favorites.revealInExplorer",
+          "when": "false"
+        },
+        {
+          "command": "favorites.copyPath",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Favorites",
+      "properties": {
+        "favorites.storage": {
+          "type": "string",
+          "enum": [
+            "workspace",
+            "sharedFile"
+          ],
+          "enumDescriptions": [
+            "Store favorites locally in the workspace state (private to you, not committed).",
+            "Store favorites in a shared .vscode/favorites.json file (committable, team-shared)."
+          ],
+          "default": "workspace",
+          "description": "Where to persist favorites for this workspace."
+        },
+        "favorites.sharedFilePath": {
+          "type": "string",
+          "default": ".vscode/favorites.json",
+          "description": "Path (relative to the first workspace folder) of the shared favorites file, used when \"favorites.storage\" is \"sharedFile\"."
+        },
+        "favorites.showBadge": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a ★ badge on favorited files and folders in the Explorer."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build -- --production",
+    "build": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "check-types": "tsc --noEmit",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^2.26.0",
+    "esbuild": "^0.21.5",
+    "typescript": "^5.4.5"
+  }
+}

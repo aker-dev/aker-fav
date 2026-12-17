@@ -2,14 +2,18 @@
   "compilerOptions": {
     "module": "CommonJS",
     "target": "ES2022",
-    "lib": ["ES2022"],
-    "outDir": "dist",
-    "rootDir": "src",
-    "sourceMap": true,
+    "lib": [
+      "ES2022"
+    ],
+    "rootDir": ".",
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true
+    "forceConsistentCasingInFileNames": true,
+    "noEmit": true
   },
-  "exclude": ["node_modules", "dist", ".vscode-test"]
+  "include": [
+    "src",
+    "test"
+  ]
 }

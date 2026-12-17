@@ -11,7 +11,7 @@ export class FavoritesDecorationProvider implements vscode.FileDecorationProvide
 
   constructor(private readonly service: FavoritesService) {
     this.enabled = vscode.workspace
-      .getConfiguration('favorites')
+      .getConfiguration('akerFavorites')
       .get<boolean>('showBadge', true);
     service.onDidChange(() => this._onDidChange.fire(undefined));
   }

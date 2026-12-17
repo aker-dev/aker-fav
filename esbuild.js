@@ -2,15 +2,16 @@ const esbuild = require('esbuild');
 
 const watch = process.argv.includes('--watch');
 const production = process.argv.includes('--production');
+const tests = process.argv.includes('--tests');
 
 async function main() {
   const ctx = await esbuild.context({
-    entryPoints: ['src/extension.ts'],
+    entryPoints: [tests ? 'test/favorites.test.ts' : 'src/extension.ts'],
     bundle: true,
     format: 'cjs',
     platform: 'node',
     target: 'node18',
-    outfile: 'dist/extension.js',
+    outfile: tests ? 'out/test/favorites.test.js' : 'dist/extension.js',
     external: ['vscode'],
     sourcemap: !production,
     minify: production,

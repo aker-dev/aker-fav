@@ -4,3 +4,4 @@ dist/
 .vscode-test/
 .claude/settings.local.json
 .DS_Store
+out/

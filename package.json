@@ -1,10 +1,15 @@
 {
   "name": "aker-fav",
-  "displayName": "Favorites",
-  "description": "Bookmark files and folders and reach them from a dedicated Favorites view.",
-  "version": "1.0.0",
-  "publisher": "aker",
+  "displayName": "AKER Favorites",
+  "description": "Star the files and folders you use most. A simple favorites list with ★ badges in the Explorer, shareable with your team through git.",
+  "version": "1.1.0",
+  "publisher": "aker-dev",
   "license": "MIT",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#1e1e1e",
+    "theme": "dark"
+  },
   "author": "AKER",
   "repository": {
     "type": "git",
@@ -22,7 +27,10 @@
   ],
   "keywords": [
     "favorites",
+    "favourites",
     "bookmarks",
+    "pin",
+    "star",
     "files",
     "folders",
     "explorer"
@@ -31,20 +39,29 @@
   "activationEvents": [
     "onStartupFinished"
   ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "The shared favorites file path set by the workspace is ignored until the workspace is trusted.",
+      "restrictedConfigurations": [
+        "akerFavorites.sharedFilePath"
+      ]
+    }
+  },
   "contributes": {
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "favoritesContainer",
+          "id": "akerFavoritesContainer",
           "title": "Favorites",
           "icon": "media/favorites.svg"
         }
       ]
     },
     "views": {
-      "favoritesContainer": [
+      "akerFavoritesContainer": [
         {
-          "id": "favoritesView",
+          "id": "akerFavoritesView",
           "name": "Favorites",
           "contextualTitle": "Favorites",
           "icon": "media/favorites.svg"
@@ -52,7 +69,7 @@
       ],
       "explorer": [
         {
-          "id": "favoritesExplorerView",
+          "id": "akerFavoritesExplorerView",
           "name": "Favorites",
           "contextualTitle": "Favorites",
           "icon": "media/favorites.svg"
@@ -61,166 +78,176 @@
     },
     "viewsWelcome": [
       {
-        "view": "favoritesView",
+        "view": "akerFavoritesView",
         "contents": "No favorites yet.\n\nRight-click a file or folder in the Explorer and choose \"Add to Favorites\", or use the ★ button in the editor title bar."
       },
       {
-        "view": "favoritesExplorerView",
+        "view": "akerFavoritesExplorerView",
         "contents": "No favorites yet.\n\nRight-click a file or folder in the Explorer and choose \"Add to Favorites\", or use the ★ button in the editor title bar."
       }
     ],
     "commands": [
       {
-        "command": "favorites.add",
+        "command": "akerFavorites.add",
         "title": "Add to Favorites",
-        "category": "Favorites",
+        "category": "AKER Favorites",
         "icon": "$(star-empty)"
       },
       {
-        "command": "favorites.remove",
+        "command": "akerFavorites.remove",
         "title": "Remove from Favorites",
-        "category": "Favorites",
+        "category": "AKER Favorites",
         "icon": "$(star-full)"
       },
       {
-        "command": "favorites.rename",
+        "command": "akerFavorites.rename",
         "title": "Rename Favorite",
-        "category": "Favorites",
+        "category": "AKER Favorites",
         "icon": "$(edit)"
       },
       {
-        "command": "favorites.open",
+        "command": "akerFavorites.open",
         "title": "Open",
-        "category": "Favorites"
+        "category": "AKER Favorites"
       },
       {
-        "command": "favorites.revealInExplorer",
+        "command": "akerFavorites.revealInExplorer",
         "title": "Reveal in Explorer",
-        "category": "Favorites"
+        "category": "AKER Favorites"
       },
       {
-        "command": "favorites.copyPath",
+        "command": "akerFavorites.copyPath",
         "title": "Copy Path",
-        "category": "Favorites"
+        "category": "AKER Favorites"
       },
       {
-        "command": "favorites.clearAll",
+        "command": "akerFavorites.clearAll",
         "title": "Clear All Favorites",
-        "category": "Favorites",
+        "category": "AKER Favorites",
         "icon": "$(clear-all)"
       },
       {
-        "command": "favorites.openStorageFile",
+        "command": "akerFavorites.openStorageFile",
         "title": "Open Favorites File",
-        "category": "Favorites",
+        "category": "AKER Favorites",
         "icon": "$(go-to-file)"
+      },
+      {
+        "command": "akerFavorites.goTo",
+        "title": "Go to Favorite...",
+        "category": "AKER Favorites",
+        "icon": "$(search)"
       }
     ],
     "menus": {
       "explorer/context": [
         {
-          "command": "favorites.add",
-          "when": "!(resourcePath in favorites.paths)",
+          "command": "akerFavorites.add",
+          "when": "!(resourcePath in akerFavorites.paths)",
           "group": "9_favorites@1"
         },
         {
-          "command": "favorites.remove",
-          "when": "resourcePath in favorites.paths",
+          "command": "akerFavorites.remove",
+          "when": "resourcePath in akerFavorites.paths",
           "group": "9_favorites@1"
         }
       ],
       "editor/title": [
         {
-          "command": "favorites.add",
-          "when": "!(resourcePath in favorites.paths)",
+          "command": "akerFavorites.add",
+          "when": "resourceScheme == file && !(resourcePath in akerFavorites.paths)",
           "group": "navigation@99"
         },
         {
-          "command": "favorites.remove",
-          "when": "resourcePath in favorites.paths",
+          "command": "akerFavorites.remove",
+          "when": "resourceScheme == file && resourcePath in akerFavorites.paths",
           "group": "navigation@99"
         }
       ],
       "view/title": [
         {
-          "command": "favorites.openStorageFile",
-          "when": "(view == favoritesView || view == favoritesExplorerView) && config.favorites.storage == 'sharedFile'",
+          "command": "akerFavorites.openStorageFile",
+          "when": "(view == akerFavoritesView || view == akerFavoritesExplorerView) && config.akerFavorites.storage == 'sharedFile'",
           "group": "navigation@1"
         },
         {
-          "command": "favorites.clearAll",
-          "when": "(view == favoritesView || view == favoritesExplorerView)",
+          "command": "akerFavorites.clearAll",
+          "when": "(view == akerFavoritesView || view == akerFavoritesExplorerView)",
           "group": "navigation@2"
         }
       ],
       "view/item/context": [
         {
-          "command": "favorites.rename",
-          "when": "(view == favoritesView || view == favoritesExplorerView) && viewItem =~ /^favorite/",
+          "command": "akerFavorites.rename",
+          "when": "(view == akerFavoritesView || view == akerFavoritesExplorerView) && viewItem =~ /^favorite/",
           "group": "inline@1"
         },
         {
-          "command": "favorites.remove",
-          "when": "(view == favoritesView || view == favoritesExplorerView) && viewItem =~ /^favorite/",
+          "command": "akerFavorites.remove",
+          "when": "(view == akerFavoritesView || view == akerFavoritesExplorerView) && viewItem =~ /^favorite/",
           "group": "inline@2"
         },
         {
-          "command": "favorites.open",
-          "when": "(view == favoritesView || view == favoritesExplorerView) && viewItem =~ /^favorite/",
+          "command": "akerFavorites.open",
+          "when": "(view == akerFavoritesView || view == akerFavoritesExplorerView) && viewItem =~ /^favorite/",
           "group": "1_open@1"
         },
         {
-          "command": "favorites.revealInExplorer",
-          "when": "(view == favoritesView || view == favoritesExplorerView) && viewItem =~ /^favorite/",
+          "command": "akerFavorites.revealInExplorer",
+          "when": "(view == akerFavoritesView || view == akerFavoritesExplorerView) && viewItem =~ /^favorite/",
           "group": "1_open@2"
         },
         {
-          "command": "favorites.copyPath",
-          "when": "(view == favoritesView || view == favoritesExplorerView) && viewItem =~ /^favorite/",
+          "command": "akerFavorites.copyPath",
+          "when": "(view == akerFavoritesView || view == akerFavoritesExplorerView) && viewItem =~ /^favorite/",
           "group": "1_open@3"
         },
         {
-          "command": "favorites.rename",
-          "when": "(view == favoritesView || view == favoritesExplorerView) && viewItem =~ /^favorite/",
+          "command": "akerFavorites.rename",
+          "when": "(view == akerFavoritesView || view == akerFavoritesExplorerView) && viewItem =~ /^favorite/",
           "group": "2_modify@1"
         },
         {
-          "command": "favorites.remove",
-          "when": "(view == favoritesView || view == favoritesExplorerView) && viewItem =~ /^favorite/",
+          "command": "akerFavorites.remove",
+          "when": "(view == akerFavoritesView || view == akerFavoritesExplorerView) && viewItem =~ /^favorite/",
           "group": "2_modify@2"
         }
       ],
       "commandPalette": [
         {
-          "command": "favorites.add",
+          "command": "akerFavorites.add",
+          "when": "resourceScheme == file && !(resourcePath in akerFavorites.paths)"
+        },
+        {
+          "command": "akerFavorites.remove",
+          "when": "resourceScheme == file && resourcePath in akerFavorites.paths"
+        },
+        {
+          "command": "akerFavorites.rename",
           "when": "false"
         },
         {
-          "command": "favorites.remove",
+          "command": "akerFavorites.open",
           "when": "false"
         },
         {
-          "command": "favorites.rename",
+          "command": "akerFavorites.revealInExplorer",
           "when": "false"
         },
         {
-          "command": "favorites.open",
+          "command": "akerFavorites.copyPath",
           "when": "false"
         },
         {
-          "command": "favorites.revealInExplorer",
-          "when": "false"
-        },
-        {
-          "command": "favorites.copyPath",
-          "when": "false"
+          "command": "akerFavorites.openStorageFile",
+          "when": "config.akerFavorites.storage == 'sharedFile'"
         }
       ]
     },
     "configuration": {
-      "title": "Favorites",
+      "title": "AKER Favorites",
       "properties": {
-        "favorites.storage": {
+        "akerFavorites.storage": {
           "type": "string",
           "enum": [
             "workspace",
@@ -233,12 +260,12 @@
           "default": "workspace",
           "description": "Where to persist favorites for this workspace."
         },
-        "favorites.sharedFilePath": {
+        "akerFavorites.sharedFilePath": {
           "type": "string",
           "default": ".vscode/favorites.json",
-          "description": "Path (relative to the first workspace folder) of the shared favorites file, used when \"favorites.storage\" is \"sharedFile\"."
+          "description": "Path (relative to the first workspace folder) of the shared favorites file, used when \"akerFavorites.storage\" is \"sharedFile\"."
         },
-        "favorites.showBadge": {
+        "akerFavorites.showBadge": {
           "type": "boolean",
           "default": true,
           "description": "Show a ★ badge on favorited files and folders in the Explorer."
@@ -251,13 +278,19 @@
     "build": "node esbuild.js",
     "watch": "node esbuild.js --watch",
     "check-types": "tsc --noEmit",
-    "package": "vsce package"
+    "package": "vsce package",
+    "pretest": "npm run check-types && npm run build && npm run build -- --tests",
+    "test": "vscode-test"
   },
   "devDependencies": {
+    "@types/mocha": "^10.0.10",
     "@types/node": "^18.19.0",
     "@types/vscode": "^1.85.0",
-    "@vscode/vsce": "^2.26.0",
+    "@vscode/test-cli": "^0.0.16",
+    "@vscode/test-electron": "^4.0.0",
+    "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.21.5",
+    "mocha": "^12.0.3",
     "typescript": "^5.4.5"
   }
 }

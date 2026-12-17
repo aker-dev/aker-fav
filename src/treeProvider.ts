@@ -2,14 +2,15 @@ import * as vscode from 'vscode';
 import { Favorite, keyOf, labelOf, toUri } from './model';
 import { FavoritesService } from './favoritesService';
 
-const MIME = 'application/vnd.code.tree.favoritesview';
+const MIME = 'application/vnd.code.tree.akerfavoritesview';
+const URI_LIST = 'text/uri-list';
 
-/** Provides the Favorites tree and handles drag & drop reordering. */
+/** Provides the Favorites tree and handles drag & drop. */
 export class FavoritesTreeProvider
   implements vscode.TreeDataProvider<Favorite>, vscode.TreeDragAndDropController<Favorite>
 {
-  readonly dropMimeTypes = [MIME];
-  readonly dragMimeTypes = [MIME];
+  readonly dropMimeTypes = [MIME, URI_LIST];
+  readonly dragMimeTypes = [MIME, URI_LIST];
 
   private readonly _onDidChangeTreeData = new vscode.EventEmitter<void>();
   readonly onDidChangeTreeData = this._onDidChangeTreeData.event;
@@ -45,31 +46,51 @@ export class FavoritesTreeProvider
     }
 
     item.command = {
-      command: 'favorites.open',
+      command: 'akerFavorites.open',
       title: 'Open',
       arguments: [fav],
     };
     return item;
   }
 
-  // --- Drag & drop reordering ---
+  // --- Drag & drop: reorder favorites, add from the Explorer, open in the editor ---
 
   handleDrag(source: readonly Favorite[], dataTransfer: vscode.DataTransfer): void {
     dataTransfer.set(MIME, new vscode.DataTransferItem(source.map(keyOf)));
+    const uris = source.map(toUri).filter((uri) => uri !== undefined);
+    dataTransfer.set(URI_LIST, new vscode.DataTransferItem(uris.join('\r\n')));
   }
 
   async handleDrop(
     target: Favorite | undefined,
     dataTransfer: vscode.DataTransfer,
   ): Promise<void> {
-    const transferItem = dataTransfer.get(MIME);
-    if (!transferItem) {
+    // Our own drags carry both types: the internal one means "reorder".
+    const keys: unknown = dataTransfer.get(MIME)?.value;
+    if (Array.isArray(keys)) {
+      const dragged = this.service.getAll().filter((f) => keys.includes(keyOf(f)));
+      await this.service.move(dragged, target);
       return;
     }
-    const keys = transferItem.value as string[];
-    const dragged = this.service.getAll().filter((f) => keys.includes(keyOf(f)));
-    await this.service.move(dragged, target);
+    const list = await dataTransfer.get(URI_LIST)?.asString();
+    if (!list) {
+      return;
+    }
+    const { rejected } = await this.service.addUris(parseUriList(list), target);
+    if (rejected > 0) {
+      void vscode.window.showInformationMessage(
+        'Only files and folders inside the workspace can be added to Favorites.',
+      );
+    }
   }
+}
+
+/** Parse a `text/uri-list` payload: one URI per line, `#` lines are comments. */
+function parseUriList(list: string): vscode.Uri[] {
+  return list
+    .split(/\r?\n/)
+    .filter((line) => line && !line.startsWith('#'))
+    .map((line) => vscode.Uri.parse(line));
 }
 
 async function exists(uri: vscode.Uri): Promise<boolean> {

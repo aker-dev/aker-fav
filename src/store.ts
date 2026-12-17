@@ -1,8 +1,16 @@
 import * as vscode from 'vscode';
-import { Favorite } from './model';
+import { Favorite, isFavorite } from './model';
+
+/** Thrown when the shared file exists but cannot be read; it must not be overwritten. */
+export class InvalidStoreError extends Error {
+  constructor(readonly uri: vscode.Uri) {
+    super(`Invalid favorites file: ${uri.fsPath}`);
+  }
+}
 
 /** Persistence backend for the list of favorites. */
 export interface FavoritesStore {
+  /** Load the list; throws when stored data exists but is unreadable. */
   load(): Promise<Favorite[]>;
   save(favorites: Favorite[]): Promise<void>;
   /** Optional watcher for external changes; returns a disposable or undefined. */
@@ -41,18 +49,28 @@ export class SharedFileStore implements FavoritesStore {
   }
 
   async load(): Promise<Favorite[]> {
+    let text: string;
     try {
-      const bytes = await vscode.workspace.fs.readFile(this.fileUri);
-      const text = Buffer.from(bytes).toString('utf8');
-      if (!text.trim()) {
+      text = Buffer.from(await vscode.workspace.fs.readFile(this.fileUri)).toString('utf8');
+    } catch (err) {
+      if (err instanceof vscode.FileSystemError && err.code === 'FileNotFound') {
         return [];
       }
-      const data = JSON.parse(text) as FavoritesFile;
-      return Array.isArray(data?.favorites) ? data.favorites : [];
-    } catch {
-      // Missing or invalid file → empty list.
+      throw new InvalidStoreError(this.fileUri);
+    }
+    if (!text.trim()) {
       return [];
     }
+    let data: Partial<FavoritesFile> | null;
+    try {
+      data = JSON.parse(text) as Partial<FavoritesFile> | null;
+    } catch {
+      throw new InvalidStoreError(this.fileUri);
+    }
+    if (!Array.isArray(data?.favorites) || !data.favorites.every(isFavorite)) {
+      throw new InvalidStoreError(this.fileUri);
+    }
+    return data.favorites;
   }
 
   async save(favorites: Favorite[]): Promise<void> {
@@ -80,7 +98,7 @@ export function sharedFileUri(): vscode.Uri | undefined {
     return undefined;
   }
   const rel = vscode.workspace
-    .getConfiguration('favorites')
+    .getConfiguration('akerFavorites')
     .get<string>('sharedFilePath', '.vscode/favorites.json');
   return vscode.Uri.joinPath(folders[0].uri, ...rel.split('/'));
 }

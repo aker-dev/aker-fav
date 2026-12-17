@@ -13,6 +13,17 @@ export interface Favorite {
   folder?: string;
 }
 
+/** Type guard for favorites coming from command arguments or the shared file. */
+export function isFavorite(x: unknown): x is Favorite {
+  return (
+    !!x &&
+    typeof x === 'object' &&
+    !(x instanceof vscode.Uri) &&
+    typeof (x as Favorite).path === 'string' &&
+    ((x as Favorite).type === 'file' || (x as Favorite).type === 'folder')
+  );
+}
+
 /** Resolve the workspace folder that owns a favorite. */
 export function getWorkspaceFolder(fav: Favorite): vscode.WorkspaceFolder | undefined {
   const folders = vscode.workspace.workspaceFolders ?? [];

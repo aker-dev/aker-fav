@@ -2,11 +2,12 @@ import * as vscode from 'vscode';
 import { registerCommands } from './commands';
 import { FavoritesDecorationProvider } from './decorations';
 import { FavoritesService } from './favoritesService';
+import { Favorite } from './model';
 import { FavoritesStore, SharedFileStore, WorkspaceStateStore } from './store';
 import { FavoritesTreeProvider } from './treeProvider';
 
 function createStore(context: vscode.ExtensionContext): FavoritesStore {
-  const config = vscode.workspace.getConfiguration('favorites');
+  const config = vscode.workspace.getConfiguration('akerFavorites');
   const mode = config.get<string>('storage', 'workspace');
   const folders = vscode.workspace.workspaceFolders;
   if (mode === 'sharedFile' && folders && folders.length > 0) {
@@ -21,15 +22,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   await service.initialize();
 
   const treeProvider = new FavoritesTreeProvider(service);
-  const treeViewOptions: vscode.TreeViewOptions<import('./model').Favorite> = {
+  const treeViewOptions: vscode.TreeViewOptions<Favorite> = {
     treeDataProvider: treeProvider,
     dragAndDropController: treeProvider,
     showCollapseAll: false,
     canSelectMany: true,
   };
   // Same provider shown in two places: a dedicated Activity Bar view and an Explorer section.
-  const activityView = vscode.window.createTreeView('favoritesView', treeViewOptions);
-  const explorerView = vscode.window.createTreeView('favoritesExplorerView', treeViewOptions);
+  const activityView = vscode.window.createTreeView('akerFavoritesView', treeViewOptions);
+  const explorerView = vscode.window.createTreeView('akerFavoritesExplorerView', treeViewOptions);
 
   const decorations = new FavoritesDecorationProvider(service);
 
@@ -41,22 +42,22 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     ...registerCommands(service),
     vscode.workspace.onDidChangeConfiguration(async (e) => {
       if (
-        e.affectsConfiguration('favorites.storage') ||
-        e.affectsConfiguration('favorites.sharedFilePath')
+        e.affectsConfiguration('akerFavorites.storage') ||
+        e.affectsConfiguration('akerFavorites.sharedFilePath')
       ) {
         const current = service.getAll();
         await service.setStore(createStore(context), current);
       }
-      if (e.affectsConfiguration('favorites.showBadge')) {
+      if (e.affectsConfiguration('akerFavorites.showBadge')) {
         decorations.setEnabled(
-          vscode.workspace.getConfiguration('favorites').get<boolean>('showBadge', true),
+          vscode.workspace.getConfiguration('akerFavorites').get<boolean>('showBadge', true),
         );
       }
     }),
     // Re-evaluate "missing" state and badges when files change on disk.
     vscode.workspace.onDidCreateFiles(() => service.refresh()),
     vscode.workspace.onDidDeleteFiles(() => service.refresh()),
-    vscode.workspace.onDidRenameFiles(() => service.refresh()),
+    vscode.workspace.onDidRenameFiles((e) => service.handleRenames(e.files)),
   );
 }
 

@@ -10,3 +10,8 @@ tsconfig.json
 .git/**
 .claude/**
 CLAUDE.md
+.vscode-test.mjs
+test/**
+out/**
+*.vsix
+images/**
